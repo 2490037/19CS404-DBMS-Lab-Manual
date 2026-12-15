@@ -1,330 +1,255 @@
-# Experiment 4: Aggregate Functions, Group By and Having Clause
-
+# Experiment 5: Subqueries and Views
 ## AIM
-To study and implement aggregate functions, GROUP BY, and HAVING clause with suitable examples.
+To study and implement subqueries and views.
 
 ## THEORY
 
-### Aggregate Functions
-These perform calculations on a set of values and return a single value.
+### Subqueries
+A subquery is a query inside another SQL query and is embedded in:
+- WHERE clause
+- HAVING clause
+- FROM clause
 
-- **MIN()** – Smallest value  
-- **MAX()** – Largest value  
-- **COUNT()** – Number of rows  
-- **SUM()** – Total of values  
-- **AVG()** – Average of values
+**Types:**
+- **Single-row subquery**:
+  Sub queries can also return more than one value. Such results should be made use along with the operators in and any.
+- **Multiple-row subquery**:
+  Here more than one subquery is used. These multiple sub queries are combined by means of ‘and’ & ‘or’ keywords.
+- **Correlated subquery**:
+  A subquery is evaluated once for the entire parent statement whereas a correlated Sub query is evaluated once per row processed by the parent statement.
 
-**Syntax:**
+**Example:**
 ```sql
-SELECT AGG_FUNC(column_name) FROM table_name WHERE condition;
+SELECT * FROM employees
+WHERE salary > (SELECT AVG(salary) FROM employees);
 ```
-### GROUP BY
-Groups records with the same values in specified columns.
-**Syntax:**
+### Views
+A view is a virtual table based on the result of an SQL SELECT query.
+**Create View:**
 ```sql
-SELECT column_name, AGG_FUNC(column_name)
-FROM table_name
-GROUP BY column_name;
+CREATE VIEW view_name AS
+SELECT column1, column2 FROM table_name WHERE condition;
 ```
-### HAVING
-Filters the grouped records based on aggregate conditions.
-**Syntax:**
+**Drop View:**
 ```sql
-SELECT column_name, AGG_FUNC(column_name)
-FROM table_name
-GROUP BY column_name
-HAVING condition;
+DROP VIEW view_name;
 ```
 
 **Question 1**
---
-What is the average dosage prescribed for each medication?
 
-Sample tablePrescriptions Table
-```
-Medication     AvgDosage
--------------  ----------
-Ciprofloxacin  500.0
-Doxorubicin    60.0
-Ibuprofen      400.0
-Levothyroxine  50.0
-Lisinopril     10.0
-MMR            0.5
-Pending        0.0
-Prenatal vita  1.0
-Sertraline     50.0
-Topiramate     25.0
-```
+Write a SQL query to List departments with names longer than the average length
 
+Departments Table
 ```
-SELECT
-  Medication,
-  AVG(Dosage) AS AvgDosage
-FROM
-  Prescriptions
-GROUP BY
-  Medication;
-
+SELECT department_id,department_name
+from Departments
+WHERE LENGTH (department_name)>
+(
+SELECT AVG(LENGTH(department_name))
+FROM Departments
+)
 ```
-
 **Output:**
 
+![image](https://github.com/user-attachments/assets/61c5fa76-63eb-4a4e-b5f4-b35c61c8f60d)
 
-![Screenshot 2025-04-29 171159](https://github.com/user-attachments/assets/cbf06455-04ba-4d64-899c-19b9f6285e48)
 
 **Question 2**
----
-How many patients are there in each city?
-```
-Sample table: Patients Table
 
-Address     TotalPatients
-----------  -------------
-Berlin      3
-Chicago     4
-Mexico      3
+Write a SQL query to retrieve all columns from the CUSTOMERS table for customers whose salary is greater than $1500.
+
+Sample table: CUSTOMERS
+
+ID NAME AGE ADDRESS SALARY
+
+1 Ramesh 32 Ahmedabad 2000 2 Khilan 25 Delhi 1500 3 Kaushik 23 Kota 2000 4 Chaitali 25 Mumbai 6500 5 Hardik 27 Bhopal 8500 6 Komal 22 Hyderabad 4500
+
+7 Muffy 24 Indore 10000
 ```
-```
-select Address,count(*)
-as TotalPatients
-from Patients
-group by Address
+SELECT * 
+FROM CUSTOMERS
+WHERE SALARY > 1500;
 ```
 
 **Output:**
 
-
-![Screenshot 2025-04-29 171804](https://github.com/user-attachments/assets/8d4957fe-fb4f-4c02-a28e-1f6c65c3430c)
-
+![image](https://github.com/user-attachments/assets/5455e038-2759-421b-99c6-54dd029d27e1)
 
 
 **Question 3**
----
-Write a SQL Query to find how many medications are prescribed for each patient?
 
-Sample table:MedicalRecords Table
+Write a SQL query to Find employees who have an age less than the average age of employees with incomes over 2.5 Lakh
 ```
-PatientID   AvgMedications
-----------  --------------
-4           5
-6           1
-7           1
-8           3
-
+SELECT id,name,age,city,income
+FROM Employee
+WHERE age < (
+    SELECT AVG(age)
+    FROM Employee
+    WHERE income > 250000
+);
 ```
-```
-SELECT PatientID,COUNT(*) AS 
-AvgMedications
-FROM MedicalRecords
-GROUP BY PatientID;
-```
-
 **Output:**
 
-
-![Screenshot 2025-04-29 172124](https://github.com/user-attachments/assets/03cd9d50-06b5-4812-9c53-729d7557944f)
+![image](https://github.com/user-attachments/assets/59b67b38-518e-4d14-a96c-8b4da0ccc4b2)
 
 
 **Question 4**
----
-Write a SQL query to find the maximum purchase amount.
 
-Sample table: orders
+Write a SQL query to retrieve all columns from the CUSTOMERS table for customers whose AGE is LESS than $30
+
+Sample table: CUSTOMERS
+
+ID NAME AGE ADDRESS SALARY
+
+1 Ramesh 32 Ahmedabad 2000 2 Khilan 25 Delhi 1500 3 Kaushik 23 Kota 2000 4 Chaitali 25 Mumbai 6500 5 Hardik 27 Bhopal 8500 6 Komal 22 Hyderabad 4500
+
+7 Muffy 24 Indore 10000
 ```
-ord_no      purch_amt   ord_date    customer_id  salesman_id
-
-----------  ----------  ----------  -----------  -----------
-
-70001       150.5       2012-10-05  3005         5002
-
-70009       270.65      2012-09-10  3001         5005
-
-70002       65.26       2012-10-05  3002         5001
+SELECT * 
+FROM CUSTOMERS
+WHERE AGE < 30;
 ```
-```
-SELECT
-  MAX(purch_amt) AS MAXIMUM
-FROM
-  orders;
-```
-
 **Output:**
 
-
-![Screenshot 2025-04-29 172220](https://github.com/user-attachments/assets/3b0552ba-cb0f-47b2-a14f-4f41e3f13b8a)
-
-
+![image](https://github.com/user-attachments/assets/596208e4-a577-46e2-85c9-df2cabf3ebea)
 
 **Question 5**
----
-Write a SQL query to find the total income of employees aged 40 or above.
 
-Table: employee
-```
-name        type
-----------  ----------
-id          INTEGER
-name        TEXT
-age         INTEGER
-city        TEXT
-income      INTEGER
+Write a SQL query to retrieve all columns from the CUSTOMERS table for customers whose Address as Delhi
 
-```
-```
-SELECT
-  SUM(income) AS total_income
-FROM
-  employee
-WHERE
-  age >= 40;
-```
+Sample table: CUSTOMERS
 
+ID NAME AGE ADDRESS SALARY
+
+1 Ramesh 32 Ahmedabad 2000 2 Khilan 25 Delhi 1500 3 Kaushik 23 Kota 2000 4 Chaitali 25 Mumbai 6500 5 Hardik 27 Bhopal 8500 6 Komal 22 Hyderabad 4500
+
+7 Muffy 24 Indore 10000
+```
+SELECT * 
+FROM CUSTOMERS
+WHERE ADDRESS = 'Delhi';
+```
 **Output:**
 
-
-![Screenshot 2025-04-29 172310](https://github.com/user-attachments/assets/7dd0627c-5b47-45cd-9da2-b4c8b2308c33)
-
+![image](https://github.com/user-attachments/assets/dd79dbfe-1345-4e4e-94a4-157427fa70a6)
 
 **Question 6**
----
-Write a SQL query to find the number of employees whose age is greater than 32.
 
-Sample table: employee
+From the following tables write a SQL query to find salespeople who had more than one customer. Return salesman_id and name.
+
+salesman table
+
+name type
+
+salesman_id numeric(5) name varchar(30) city varchar(15) commission decimal(5,2)
+
+customer table
+
+name type
+
+customer_id int cust_name text city text grade int salesman_id int
 
 ```
-SELECT
-  COUNT(*) AS COUNT
-FROM
-  employee
-WHERE
-  age > 32;
+SELECT s.salesman_id, s.name
+FROM salesman s
+JOIN customer c ON s.salesman_id = c.salesman_id
+GROUP BY s.salesman_id, s.name
+HAVING COUNT(c.customer_id) > 1;
 ```
-
 **Output:**
 
-
-![Screenshot 2025-04-29 172421](https://github.com/user-attachments/assets/facbdbb0-4fdf-4680-a2f2-05496c32ebde)
+![image](https://github.com/user-attachments/assets/b8aa43ee-fadc-4fbc-b6a7-f3ab07754e5f)
 
 **Question 7**
----
-Write a SQL query to find the average length of names for people living in Chennai?
 
-Table: customer
-```
-name        type
-----------  ----------
-id          INTEGER
-name        TEXT   
-city        TEXT
-email       TEXT
-phone       INTEGER
-```
-```
-SELECT
-  AVG(LENGTH(name)) AS avg_name_length
-FROM
-  customer
-WHERE
-  city = 'Chennai';
-```
+Write a query to display all the customers whose ID is the difference between the salesperson ID of Mc Lyon and 2001.
 
+salesman table
+
+name type
+
+salesman_id numeric(5) name varchar(30) city varchar(15) commission decimal(5,2)
+
+customer table
+
+name type
+
+customer_id int cust_name text city text grade int salesman_id int
+```
+SELECT *
+FROM customer
+WHERE customer_id = (
+    SELECT s.salesman_id - 2001
+    FROM salesman s
+    WHERE s.name = 'Mc Lyon'
+);
+```
 **Output:**
 
-
-![Screenshot 2025-04-29 172506](https://github.com/user-attachments/assets/d162dc9e-2f89-4e8d-ace5-ffa4b385b7bb)
-
+![image](https://github.com/user-attachments/assets/aa53bb8e-7d8a-4102-9e6e-574d94cdb1c6)
 
 **Question 8**
----
-Write the SQL query that accomplishes the grouping of data by joining date (jdate), calculates the maximum work hours for each date, and excludes dates where the maximum work hour is not greater than 12.
 
-Sample table: employee1
-```
-jdate       MAX(workhour)
-----------  -------------
-2004.0      15
-2006.0      15
-```
-```
-SELECT
-  jdate,
-  MAX(workhour) AS "MAX(workhour)"
-FROM
-  employee1
-GROUP BY
-  jdate
-HAVING
-  MAX(workhour) > 12;
-```
+Write a SQL query to retrieve all columns from the CUSTOMERS table for customers whose salary is greater than $4500.
 
+Sample table: CUSTOMERS
+
+ID NAME AGE ADDRESS SALARY
+
+1 Ramesh 32 Ahmedabad 2000 2 Khilan 25 Delhi 1500 3 Kaushik 23 Kota 2000 4 Chaitali 25 Mumbai 6500 5 Hardik 27 Bhopal 8500 6 Komal 22 Hyderabad 4500
+
+7 Muffy 24 Indore 10000
+
+```
+SELECT * 
+FROM CUSTOMERS
+WHERE SALARY > 4500;
+```
 **Output:**
 
-
-![Screenshot 2025-04-29 172603](https://github.com/user-attachments/assets/4f18be9a-1667-4bc1-825b-115d62e6f1c9)
+![image](https://github.com/user-attachments/assets/1a6d62f1-ad8b-4e1f-a5ca-ba0c46e29b6a)
 
 
 **Question 9**
----
-Write the SQL query that achieves the grouping of data by occupation, calculates the total work hours for each occupation, and excludes occupations where the total work hour sum is not greater than 20.
 
-Sample table: employee1
+Write a SQL query to Retrieve the names of customers who have a phone number that is not shared with any other customer.
+
+SAMPLE TABLE: customer
+
+name type
+
+id INTEGER name TEXT city TEXT email TEXT phone INTEGER
 ```
-occupation  SUM(workhour)
-----------  -------------
-Business    30
-Doctor      30
-Engineer    24
-Teacher     27
-```
-```
-SELECT
-  occupation,
-  SUM(workhour) AS "SUM(workhour)"
-FROM
-  employee1
-GROUP BY
-  occupation
-HAVING
-  SUM(workhour) > 20;
+SELECT name
+FROM customer
+WHERE phone NOT IN (
+    SELECT phone
+    FROM customer
+    GROUP BY phone
+    HAVING COUNT(*) > 1
+);
 ```
 
 **Output:**
 
-
-![Screenshot 2025-04-29 172703](https://github.com/user-attachments/assets/ed11db98-a58b-4cb2-934b-49a26899d26b)
-
+![WhatsApp Image 2025-05-01 at 13 12 02_65167fea](https://github.com/user-attachments/assets/1fa88d08-76d4-4219-8388-42d4480f5ebc)
 
 **Question 10**
----
-Write the SQL query that achieves the grouping of data by occupation, calculates the average work hours for each occupation, and includes only those occupations where the average work hour falls between 10 and 12.
 
-Sample table: employee1
-
+Write a SQL query that retrieve all the columns from the table "Grades", where the grade is equal to the maximum grade achieved in each subject.
 ```
-occupation  AVG(workhour)
-----------  -------------
-Business    10.0
-Engineer    12.0
+SELECT *
+FROM Grades g
+WHERE grade = (
+    SELECT MAX(grade)
+    FROM Grades
+    WHERE subject = g.subject
+    GROUP BY subject
+);
 ```
-```
-SELECT
-  occupation,
-  AVG(workhour) AS "AVG(workhour)"
-FROM
-  employee1
-GROUP BY
-  occupation
-HAVING
-  AVG(workhour) BETWEEN 10 AND 12;
-```
-
 **Output:**
 
-
-![Screenshot 2025-04-29 172754](https://github.com/user-attachments/assets/2feda0d6-0e59-4af8-a0b6-15ea0c411c22)
-
-
-
+![image](https://github.com/user-attachments/assets/ee3ffb42-51f2-473e-9621-f5a8c3772024)
 
 ## RESULT
-Thus, the SQL queries to implement aggregate functions, GROUP BY, and HAVING clause have been executed successfully.clause have been executed successfully.
+Thus, the SQL queries to implement subqueries and views have been executed successfully.
